@@ -7,12 +7,25 @@ import getEmailTemplate from './templates/emailTemplates.js';
 
 dotenv.config();
 const app = express();
-app.use(cors());
-app.use(cors({
-  origin: process.env.FRONTEND_URL || "https://vanshhingrajiya.vercel.app",
-  methods: ["GET", "POST"],
-  credentials: true,
-}));
+
+const allowedOrigins = process.env.CORS_ORIGIN?.split(',') || ['https://vanshhingrajiya.vercel.app', 'https://printease-32zz.onrender.com'];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+
 app.use(express.json());
 
 app.post("/send-mail", async (req, res) => {
@@ -105,5 +118,5 @@ app.post("/print-ease/send-mail", async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log("Server running on port 5000 🚀"));
+const PORT = 3000;
+app.listen(PORT, () => console.log("Server running on port 3000 🚀"));
