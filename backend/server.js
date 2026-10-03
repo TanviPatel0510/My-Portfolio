@@ -9,9 +9,19 @@ dotenv.config();
 const app = express();
 
 const getRandomTransporter = () => {
-  const useFirst = Math.random() < 0.5;
-  const emailUser = useFirst ? process.env.EMAIL_USER : process.env.EMAIL_USER1;
-  const emailPass = useFirst ? process.env.EMAIL_PASS : process.env.EMAIL_PASS1;
+  let accounts = [];
+  try {
+    accounts = JSON.parse(process.env.EMAIL_ACCOUNTS || '[]');
+  } catch (err) {
+    console.error("Failed to parse EMAIL_ACCOUNTS from .env", err);
+  }
+
+  if (accounts.length === 0) {
+    throw new Error("No email accounts configured. Please set EMAIL_ACCOUNTS in .env");
+  }
+
+  const randomIndex = Math.floor(Math.random() * accounts.length);
+  const { user: emailUser, pass: emailPass } = accounts[randomIndex];
 
   const transporter = nodemailer.createTransport({
     service: "gmail",
