@@ -8,6 +8,22 @@ import getEmailTemplate from './templates/emailTemplates.js';
 dotenv.config();
 const app = express();
 
+const getRandomTransporter = () => {
+  const useFirst = Math.random() < 0.5;
+  const emailUser = useFirst ? process.env.EMAIL_USER : process.env.EMAIL_USER1;
+  const emailPass = useFirst ? process.env.EMAIL_PASS : process.env.EMAIL_PASS1;
+
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: emailUser,
+      pass: emailPass,
+    },
+  });
+
+  return { transporter, emailUser };
+};
+
 const allowedOrigins = process.env.CORS_ORIGIN?.split(',') || ['https://vanshhingrajiya.vercel.app', 'https://printease-32zz.onrender.com'];
 
 app.use(
@@ -29,36 +45,30 @@ app.use(
 app.use(express.json());
 
 app.post("/send-mail", async (req, res) => {
-    const {name, email, message} = req.body;
-    try{
-        const transporter = nodemailer.createTransport({
-            service : "gmail",
-            auth: {
-                user : process.env.EMAIL_USER,
-                pass : process.env.EMAIL_PASS,
-            },
-        });
+  const { name, email, message } = req.body;
+  try {
+    const { transporter, emailUser } = getRandomTransporter();
 
-        await transporter.sendMail({
-            from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
-            to: process.env.EMAIL_USER || "im0000474747@gmail.com",
-            subject: `New message from ${name}`,
-            text: ` 
+    await transporter.sendMail({
+      from: `"Portfolio Contact" <${emailUser}>`,
+      to: process.env.EMAIL_USER || "im0000474747@gmail.com",
+      subject: `New message from ${name}`,
+      text: ` 
                 Name : ${name}
                 Email : ${email}
                 Message : ${message}
             `,
-        });
+    });
 
-        res.status(200).json({success : true});
-    }catch(err){
-        console.log(err);
-        res.status(500).json({success : false});    
-    }
+    res.status(200).json({ success: true });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ success: false });
+  }
 });
 
 app.post("/print-ease/send-mail", async (req, res) => {
-    try {
+  try {
     const { email, otp } = req.body;
 
     // Validate required parameters
@@ -90,15 +100,17 @@ app.post("/print-ease/send-mail", async (req, res) => {
     const template = getEmailTemplate(otp);
 
     // Email options
+    const { transporter: dynamicTransporter, emailUser } = getRandomTransporter();
+
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: emailUser,
       to: email,
       subject: template.subject,
       html: template.html,
     };
 
     // Send email
-    const info = await transporter.sendMail(mailOptions);
+    const info = await dynamicTransporter.sendMail(mailOptions);
 
     console.log('Email sent successfully:', info.messageId);
 
