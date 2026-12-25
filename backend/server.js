@@ -57,11 +57,13 @@ app.use(express.json());
 app.post("/send-mail", async (req, res) => {
   const { name, email, message } = req.body;
   try {
-    const { transporter, emailUser } = getRandomTransporter();
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      throw new Error("EMAIL_USER and EMAIL_PASS must be set in .env");
+    }
 
     await transporter.sendMail({
-      from: `"Portfolio Contact" <${emailUser}>`,
-      to: process.env.EMAIL_USER || "im0000474747@gmail.com",
+      from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
+      to: process.env.EMAIL_USER || "vanshhingrajiya4@gmail.com",
       subject: `New message from ${name}`,
       text: ` 
                 Name : ${name}

@@ -7,9 +7,9 @@ const ContactSection = () => {
     const [errors, setErrors] = useState({});
 
     const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
+        name: "",
+        email: "",
+        message: "",
     });
 
     const [isLoading, setIsLoading] = useState(false);
@@ -48,7 +48,7 @@ const ContactSection = () => {
 
         setIsLoading(true);
         try {
-            const response = await fetch("https://my-portfolio-one-gamma-kuwxqw99py.vercel.app/send-mail", {
+            const response = await fetch("/api/send-mail", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData),
@@ -69,13 +69,13 @@ const ContactSection = () => {
         }
     };
 
-    return(
-    <>
-        <section id="contact">
-            <div className="container">
-                <Head />
-                <div className="container glass-liquid">
-                    <div className="container"><h2 className="section-title">Contact Me</h2></div>
+    return (
+        <>
+            <section id="contact">
+                <div className="container">
+                    <Head />
+                    <div className="container glass-liquid">
+                        <div className="container"><h2 className="section-title">Contact Me</h2></div>
                         <div className="contact-wrapper">
                             <form className="contact-form" aria-label="Contact form" onSubmit={handleSubmit}>
                                 {submitMessage && submitMessage.type === 'success' && (
@@ -86,11 +86,11 @@ const ContactSection = () => {
                                 )}
                                 <div className="form-row">
                                     <label htmlFor="contact-name">Name</label>
-                                    <input 
-                                        id="contact-name" 
-                                        name="name" 
-                                        type="text" 
-                                        onChange={handleChange} 
+                                    <input
+                                        id="contact-name"
+                                        name="name"
+                                        type="text"
+                                        onChange={handleChange}
                                         value={formData.name}
                                         placeholder="Your name"
                                         disabled={isLoading}
@@ -100,10 +100,10 @@ const ContactSection = () => {
 
                                 <div className="form-row">
                                     <label htmlFor="contact-email">Email</label>
-                                    <input 
-                                        id="contact-email" 
-                                        name="email" 
-                                        type="text" 
+                                    <input
+                                        id="contact-email"
+                                        name="email"
+                                        type="text"
                                         onChange={handleChange}
                                         value={formData.email}
                                         placeholder="you@example.com"
@@ -114,10 +114,10 @@ const ContactSection = () => {
 
                                 <div className="form-row">
                                     <label htmlFor="contact-message">Message</label>
-                                    <textarea 
-                                        id="contact-message" 
-                                        name="message" 
-                                        rows={6} 
+                                    <textarea
+                                        id="contact-message"
+                                        name="message"
+                                        rows={6}
                                         onChange={handleChange}
                                         value={formData.message}
                                         placeholder="Write your message..."
@@ -137,9 +137,9 @@ const ContactSection = () => {
                             </form>
                         </div>
                     </div>
-            </div>
-        </section>
-    </>
+                </div>
+            </section>
+        </>
     )
 }
 export default ContactSection;
