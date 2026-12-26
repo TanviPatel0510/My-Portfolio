@@ -1,4 +1,4 @@
-# Vansh Hingrajiya's Portfolio
+# Tanvi Patel's Portfolio
 
 A modern, full-stack portfolio website showcasing projects, skills, and contact information. Built with React, Node.js, Express, and modern web technologies.
 

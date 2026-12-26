@@ -1,4 +1,4 @@
-import express from "express";
+/*import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import nodemailer from "nodemailer";
@@ -64,7 +64,7 @@ app.post("/send-mail", async (req, res) => {
 
       await transporter.sendMail({
         from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
-        to: process.env.EMAIL_USER || "vanshhingrajiya4@gmail.com",
+        to: process.env.EMAIL_USER || "tp1741854@gmail.com",
         subject: `New message from ${name}`,
         text: ` 
                   Name : ${name}
@@ -149,4 +149,86 @@ app.post("/print-ease/send-mail", async (req, res) => {
 });
 
 const PORT = 3000;
-app.listen(PORT, () => console.log("Server running on port 3000 🚀"));
+app.listen(PORT, () => console.log("Server running on port 3000 🚀"));*/
+
+
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import nodemailer from "nodemailer";
+
+dotenv.config();
+
+const app = express();
+
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN?.split(",") || [
+      "http://localhost:5173",
+      "https://your-portfolio.vercel.app"
+    ],
+    methods: ["GET", "POST", "OPTIONS"],
+    allowedHeaders: ["Content-Type"],
+  })
+);
+
+app.use(express.json());
+
+// Single Gmail transporter
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
+
+// Contact form API
+app.post("/send-mail", async (req, res) => {
+  const { name, email, message } = req.body;
+
+  try {
+    if (!name || !email || !message) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+
+    await transporter.sendMail({
+      from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
+      to: process.env.EMAIL_USER,
+      replyTo: email,
+      subject: `New Portfolio Message from ${name}`,
+      text: `
+Name: ${name}
+Email: ${email}
+
+Message:
+${message}
+      `,
+    });
+
+    console.log("Contact email sent from:", email);
+
+    return res.status(200).json({
+      success: true,
+      message: "Email sent successfully",
+    });
+
+  } catch (error) {
+    console.error("Error sending email:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to send email",
+    });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
