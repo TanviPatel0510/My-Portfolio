@@ -49,6 +49,7 @@ const ContactSection = () => {
         setIsLoading(true);
         try {
             const apiBaseUrl = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
+            console.log(apiBaseUrl);
             const response = await fetch(`${apiBaseUrl}/send-mail`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
