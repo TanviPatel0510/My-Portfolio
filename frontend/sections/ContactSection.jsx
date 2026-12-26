@@ -48,7 +48,8 @@ const ContactSection = () => {
 
         setIsLoading(true);
         try {
-            const response = await fetch("https://my-portfolio-one-gamma-kuwxqw99py.vercel.app/send-mail", {
+            const apiBaseUrl = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
+            const response = await fetch(`${apiBaseUrl}/send-mail`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData),

@@ -57,24 +57,30 @@ app.use(express.json());
 app.post("/send-mail", async (req, res) => {
   const { name, email, message } = req.body;
   try {
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      throw new Error("EMAIL_USER and EMAIL_PASS must be set in .env");
+    if (process.env.NODE_ENV === "production") {
+      if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        throw new Error("EMAIL_USER and EMAIL_PASS must be set in .env");
+      }
+
+      await transporter.sendMail({
+        from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
+        to: process.env.EMAIL_USER || "vanshhingrajiya4@gmail.com",
+        subject: `New message from ${name}`,
+        text: ` 
+                  Name : ${name}
+                  Email : ${email}
+                  Message : ${message}
+              `,
+      });
+
+    } else {
+      console.log("Dummy hit in development");
     }
 
-    await transporter.sendMail({
-      from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
-      to: process.env.EMAIL_USER || "vanshhingrajiya4@gmail.com",
-      subject: `New message from ${name}`,
-      text: ` 
-                Name : ${name}
-                Email : ${email}
-                Message : ${message}
-            `,
-    });
-
+    console.log("/send-mail: ", email);
     res.status(200).json({ success: true });
   } catch (err) {
-    console.log(err);
+    console.log("Error sending mail", err);
     res.status(500).json({ success: false });
   }
 });
@@ -124,7 +130,7 @@ app.post("/print-ease/send-mail", async (req, res) => {
     // Send email
     const info = await dynamicTransporter.sendMail(mailOptions);
 
-    console.log('Email sent successfully:', info.messageId);
+    console.log("/print-ease/send-mail: ", email);
 
     res.status(200).json({
       success: true,
