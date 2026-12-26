@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "../style/Head.css";
 import "../style/Contact.css";
 import Head from "../component/Head";
@@ -14,14 +14,6 @@ const ContactSection = () => {
 
     const [isLoading, setIsLoading] = useState(false);
     const [submitMessage, setSubmitMessage] = useState(null); // { type: 'success'|'error', text: string }
-
-    useEffect(() => {
-        console.log("[ContactSection DEBUG v2] Mounted", {
-            rawViteApiUrl: import.meta.env.VITE_API_URL,
-            env: import.meta.env,
-            locationHref: window.location.href,
-        });
-    }, []);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -56,46 +48,19 @@ const ContactSection = () => {
 
         setIsLoading(true);
         try {
-            const rawViteApiUrl = import.meta.env.VITE_API_URL;
-            const apiBaseUrl = (rawViteApiUrl || "http://localhost:3000").replace(/\/+$/, "");
-            const targetUrl = `${apiBaseUrl}/send-mail`;
-
-            console.log("[ContactSection DEBUG v2] Submitting form", {
-                rawViteApiUrl,
-                typeOfViteApiUrl: typeof rawViteApiUrl,
-                apiBaseUrl,
-                targetUrl,
-                env: import.meta.env,
-                locationHref: window.location.href,
-            });
-
-            const response = await fetch(targetUrl, {
+            const apiBaseUrl = ("https://my-portfolio-one-gamma-kuwxqw99py.vercel.app").replace(/\/+$/, "");
+            const response = await fetch(`${apiBaseUrl}/send-mail`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData),
-            });
-
-            console.log("[ContactSection DEBUG v2] Fetch response", {
-                requestedUrl: targetUrl,
-                responseUrl: response.url,
-                redirected: response.redirected,
-                status: response.status,
-                statusText: response.statusText,
-                ok: response.ok,
-                type: response.type,
             });
 
             if (response.ok) {
                 setSubmitMessage({ type: "success", text: "Thanks — your message has been sent. I will get back to you shortly!" });
                 setFormData({ name: "", email: "", message: "" });
             } else {
-                const errorBody = await response.text().catch(() => "<unreadable>");
                 setSubmitMessage({ type: "error", text: "Failed to send message. Please try again later." });
-                console.error("[ContactSection DEBUG v2] Server error:", {
-                    status: response.status,
-                    responseUrl: response.url,
-                    errorBody,
-                });
+                console.error("Server responded with status:", response.status);
             }
         } catch (err) {
             setSubmitMessage({ type: "error", text: "Network error: failed to send message." });
